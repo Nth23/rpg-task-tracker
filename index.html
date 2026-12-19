@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Praise's Quest Log</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background-color: #0f0b1e;
+        background-image:
+          radial-gradient(circle at 15% 8%, #2a1b5c 0, transparent 360px),
+          radial-gradient(circle at 88% 92%, #1d3b5c 0, transparent 320px);
+        color: #f1ecff;
+        font-family: "Courier New", monospace;
+        min-height: 100vh;
+        padding: 24px 16px 56px;
+      }
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: 2px;
+        color: #ffd24a;
+        text-shadow: 0 0 14px rgba(255, 210, 74, 0.45);
+      }
+      .sub {
+        font-size: 13px;
+        color: #a79cd6;
+        margin-top: 4px;
+      }
+      .panel {
+        background: #1a1433;
+        border: 3px solid #4b3a9a;
+        box-shadow: 4px 4px 0 #000;
+        padding: 16px;
+        margin-top: 16px;
+      }
+      .panel h2 {
+        font-size: 15px;
+        letter-spacing: 1px;
+        color: #7ee0ff;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .bar {
+        height: 18px;
+        background: #0b0818;
+        border: 2px solid #4b3a9a;
+        margin-top: 8px;
+      }
+      .fill {
+        height: 100%;
+        transition: width 0.4s;
+      }
+      .xp {
+        background: linear-gradient(90deg, #ffb300, #ffe27a);
+      }
+      .hp {
+        background: linear-gradient(90deg, #ff3b5c, #ff8a5c);
+      }
+      .prog {
+        background: linear-gradient(90deg, #5cff9d, #7ee0ff);
+      }
+      .small {
+        font-size: 12px;
+        color: #a79cd6;
+        margin-top: 6px;
+      }
+      .level {
+        font-size: 20px;
+        color: #ffd24a;
+      }
+      .days {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .day {
+        width: 56px;
+        height: 56px;
+        background: #0b0818;
+        border: 3px solid #4b3a9a;
+        color: #a79cd6;
+        font-family: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .day.on {
+        background: #1f6b4a;
+        border-color: #5cff9d;
+        color: #fff;
+        box-shadow: 0 0 12px rgba(92, 255, 157, 0.55);
+      }
+      .dsel {
+        width: 64px;
+        height: 60px;
+        background: #0b0818;
+        border: 3px solid #4b3a9a;
+        color: #a79cd6;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 20px;
+        cursor: pointer;
+      }
+      .dsel.sel {
+        border-color: #ffd24a;
+        color: #ffd24a;
+      }
+      .dsel.full {
+        background: #1f6b4a;
+        color: #fff;
+        box-shadow: 0 0 12px rgba(92, 255, 157, 0.45);
+      }
+      .dsel.full.sel {
+        border-color: #ffd24a;
+      }
+      .dsel.fut {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .task {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px;
+        background: #0b0818;
+        border: 3px solid #4b3a9a;
+        color: #f1ecff;
+        font-family: inherit;
+        font-size: 15px;
+        line-height: 22px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .task .box {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        border: 3px solid #6b58d6;
+        background: #1a1433;
+        text-align: center;
+        line-height: 26px;
+        font-size: 20px;
+        color: #0b0818;
+      }
+      .task.done {
+        border-color: #5cff9d;
+        background: #12372a;
+      }
+      .task.done .box {
+        background: #5cff9d;
+        border-color: #5cff9d;
+      }
+      .task.fut {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .learnrow {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .learnbtn {
+        flex: 1;
+        height: 48px;
+        background: #0b0818;
+        border: 3px solid #4b3a9a;
+        color: #f1ecff;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .learnbtn.on {
+        background: #12372a;
+        border-color: #5cff9d;
+        color: #5cff9d;
+      }
+      .streak {
+        display: inline-block;
+        padding: 6px 10px;
+        border: 2px solid #ff8a5c;
+        color: #ff8a5c;
+        font-size: 14px;
+      }
+      .quest {
+        padding: 12px 0;
+        border-top: 2px dashed #34296b;
+      }
+      .quest:first-of-type {
+        border-top: none;
+      }
+      .qname {
+        font-size: 15px;
+      }
+      .ctrl {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn {
+        width: 40px;
+        height: 40px;
+        background: #2d2270;
+        border: 3px solid #6b58d6;
+        color: #fff;
+        font-family: inherit;
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .btn:active {
+        transform: translateY(2px);
+      }
+      .count {
+        min-width: 56px;
+        text-align: center;
+        font-size: 16px;
+      }
+      .tgt {
+        width: 48px;
+        height: 32px;
+        background: #0b0818;
+        border: 2px solid #4b3a9a;
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: center;
+      }
+      .timeinput {
+        width: 104px;
+        height: 32px;
+        background: #0b0818;
+        border: 2px solid #4b3a9a;
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: center;
+      }
+      .nav {
+        background: none;
+        border: 2px solid #4b3a9a;
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .boss {
+        font-size: 16px;
+        color: #ff8a5c;
+      }
+      .win {
+        color: #5cff9d;
+        font-size: 16px;
+        margin-top: 8px;
+        text-shadow: 0 0 10px rgba(92, 255, 157, 0.6);
+      }
+      .note {
+        width: 100%;
+        min-height: 72px;
+        background: #0b0818;
+        border: 2px solid #4b3a9a;
+        color: #fff;
+        font-family: inherit;
+        font-size: 15px;
+        padding: 10px;
+        resize: vertical;
+      }
+      .notebtn {
+        margin-top: 10px;
+        background: #2d2270;
+        border: 3px solid #6b58d6;
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+      .wakebtn {
+        width: 100%;
+        height: 64px;
+        background: linear-gradient(180deg, #ffb300, #ff7a00);
+        border: 3px solid #ffe27a;
+        box-shadow:
+          0 0 18px rgba(255, 179, 0, 0.5),
+          4px 4px 0 #000;
+        color: #1a0f00;
+        font-family: inherit;
+        font-size: 18px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        cursor: pointer;
+      }
+      .wakebtn:active {
+        transform: translateY(2px);
+      }
+      .wakebtn.done {
+        background: #1f6b4a;
+        border-color: #5cff9d;
+        box-shadow:
+          0 0 14px rgba(92, 255, 157, 0.45),
+          4px 4px 0 #000;
+        color: #fff;
+        cursor: default;
+      }
+      .wakebtn.off {
+        background: #2a2250;
+        border-color: #4b3a9a;
+        box-shadow: none;
+        color: #8f84c8;
+        cursor: default;
+      }
+      .msg {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 2px solid #4b3a9a;
+        background: #0b0818;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .msg.good {
+        border-color: #5cff9d;
+        color: #5cff9d;
+      }
+      .msg.bad {
+        border-color: #ff8a5c;
+        color: #ff8a5c;
+      }
+      .power {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 6px 10px;
+        border: 2px solid #ffd24a;
+        color: #ffd24a;
+        font-size: 13px;
+      }
+      .reset {
+        margin-top: 20px;
+        background: none;
+        border: none;
+        color: #6f64a8;
+        font-family: inherit;
+        font-size: 12px;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>PRAISE'S QUEST LOG</h1>
+      <div class="sub">Wake early. Learn. Build. Get paid.</div>
+      <div id="app"></div>
+    </div>
+
+    <script>
+      const KEY = "praise-quest-log-v1";
+      const WAKE_XP = 20;
+      const DAWN_XP = 15;
+      const DAWN_DMG = 5;
+      const QUEST_XP = 25;
+      const DAILY_XP = 15;
+      const LEARN_XP = { game: 20, web: 15 };
+      const PERFECT_XP = 25;
+      const XP_PER_LEVEL = 400;
+      const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const QUESTS = [
+        {
+          key: "modules",
+          name: "Game course modules",
+          icon: "🎮",
+          xp: 50,
+          def: 2,
+        },
+        { key: "jobs", name: "Job applications", icon: "💼", xp: 15, def: 5 },
+        { key: "posts", name: "Posts published", icon: "📣", xp: 10, def: 5 },
+        { key: "tasks", name: "I Talk Am tasks", icon: "🛠", xp: 10, def: 5 },
+      ];
+      const DAILY = [
+        { key: "pray", icon: "🙏", name: "Pray and read my Bible" },
+        {
+          key: "game",
+          icon: "🎮",
+          name: "Work on my game (even just opening it and changing a color)",
+        },
+        {
+          key: "read",
+          icon: "📖",
+          name: "Read a chapter of How to Win Friends and Influence People",
+        },
+      ];
+      const TITLES = [
+        "Rookie",
+        "Apprentice",
+        "Builder",
+        "Maker",
+        "Game Dev",
+        "Master Builder",
+        "Legend",
+      ];
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function dateKey(d) {
+        return (
+          d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
+        );
+      }
+
+      function weekKey(date) {
+        const d = new Date(date);
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        return dateKey(d);
+      }
+
+      function shiftWeek(key, n) {
+        const d = new Date(key + "T00:00:00");
+        d.setDate(d.getDate() + 7 * n);
+        return weekKey(d);
+      }
+
+      function weekDates(key) {
+        const out = [];
+        const d = new Date(key + "T00:00:00");
+        for (let i = 0; i < 7; i++) {
+          out.push(dateKey(d));
+          d.setDate(d.getDate() + 1);
+        }
+        return out;
+      }
+
+      function defaultState() {
+        const targets = { wake: 7 };
+        QUESTS.forEach((q) => {
+          targets[q.key] = q.def;
+        });
+        return {
+          targets: targets,
+          weeks: {},
+          targetTime: "06:00",
+          note: "",
+          questsDone: 0,
+          daily: {},
+        };
+      }
+
+      let state = defaultState();
+      let viewWeek = weekKey(new Date());
+      let viewDay = dateKey(new Date());
+      let msg = null;
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw) state = Object.assign(defaultState(), JSON.parse(raw));
+        } catch (e) {}
+        if (!state.daily) state.daily = {};
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getWeek(k) {
+        if (!state.weeks[k]) {
+          state.weeks[k] = {
+            wake: [false, false, false, false, false, false, false],
+            modules: 0,
+            jobs: 0,
+            posts: 0,
+            tasks: 0,
+            checks: {},
+          };
+        }
+        if (!state.weeks[k].checks) state.weeks[k].checks = {};
+        return state.weeks[k];
+      }
+
+      function dayCount(rec) {
+        if (!rec) return 0;
+        let n = 0;
+        DAILY.forEach((t) => {
+          if (rec[t.key]) n++;
+        });
+        if (rec.learn) n++;
+        return n;
+      }
+
+      function isPerfect(dk) {
+        return dayCount(state.daily[dk]) === DAILY.length + 1;
+      }
+
+      function isFuture(dk) {
+        return dk > dateKey(new Date());
+      }
+
+      function streak() {
+        const d = new Date();
+        let n = 0;
+        if (!isPerfect(dateKey(d))) d.setDate(d.getDate() - 1);
+        for (let i = 0; i < 1000; i++) {
+          if (isPerfect(dateKey(d))) {
+            n++;
+            d.setDate(d.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+        return n;
+      }
+
+      function dawnCount(w) {
+        return Object.keys(w.checks || {}).filter((i) => w.checks[i].ok).length;
+      }
+
+      function totalXP() {
+        let xp = (state.questsDone || 0) * QUEST_XP;
+        Object.keys(state.weeks).forEach((k) => {
+          const w = state.weeks[k];
+          xp += w.wake.filter(Boolean).length * WAKE_XP;
+          xp += dawnCount(w) * DAWN_XP;
+          QUESTS.forEach((q) => {
+            xp += (w[q.key] || 0) * q.xp;
+          });
+        });
+        Object.keys(state.daily).forEach((dk) => {
+          const rec = state.daily[dk];
+          DAILY.forEach((t) => {
+            if (rec[t.key]) xp += DAILY_XP;
+          });
+          if (rec.learn) xp += LEARN_XP[rec.learn] || DAILY_XP;
+          if (isPerfect(dk)) xp += PERFECT_XP;
+        });
+        return xp;
+      }
+
+      function rangeLabel(key) {
+        const start = new Date(key + "T00:00:00");
+        const end = new Date(start);
+        end.setDate(end.getDate() + 6);
+        const f = { day: "numeric", month: "short" };
+        return (
+          start.toLocaleDateString("en-GB", f) +
+          " to " +
+          end.toLocaleDateString("en-GB", f)
+        );
+      }
+
+      function dayLabel(dk) {
+        const d = new Date(dk + "T00:00:00");
+        const base = d.toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "short",
+        });
+        return dk === dateKey(new Date()) ? base + " (today)" : base;
+      }
+
+      function pct(done, target) {
+        if (!target) return 1;
+        return Math.min(done / target, 1);
+      }
+
+      function todayIndex() {
+        return (new Date().getDay() + 6) % 7;
+      }
+
+      function pickViewDay() {
+        const dates = weekDates(viewWeek);
+        const today = dateKey(new Date());
+        viewDay = dates.indexOf(today) !== -1 ? today : dates[0];
+      }
+
+      function wakeCheck() {
+        const now = new Date();
+        if (weekKey(now) !== viewWeek) return;
+        const i = todayIndex();
+        const w = getWeek(viewWeek);
+        if (w.checks[i]) return;
+        const t = pad(now.getHours()) + ":" + pad(now.getMinutes());
+        const ok = t <= state.targetTime;
+        w.checks[i] = { t: t, ok: ok };
+        if (ok) {
+          w.wake[i] = true;
+          msg = {
+            type: "good",
+            text:
+              "DAWN STRIKE UNLOCKED. You were up at " +
+              t +
+              ". The dragon takes " +
+              DAWN_DMG +
+              "% damage and you get +" +
+              (WAKE_XP + DAWN_XP) +
+              " XP." +
+              (state.note ? " Your quest today: " + state.note : ""),
+          };
+        } else {
+          msg = {
+            type: "bad",
+            text:
+              "Checked in at " +
+              t +
+              ", which is after " +
+              state.targetTime +
+              ". No powerup today, but you are up. Do your quest and win the next one." +
+              (state.note ? " Your quest today: " + state.note : ""),
+          };
+        }
+      }
+
+      function render() {
+        const w = getWeek(viewWeek);
+        const dates = weekDates(viewWeek);
+        const xp = totalXP();
+        const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+        const title = TITLES[Math.min(level - 1, TITLES.length - 1)];
+        const xpInLevel = xp % XP_PER_LEVEL;
+
+        const wakeDone = w.wake.filter(Boolean).length;
+        const dawn = dawnCount(w);
+        const dailyTotal = dates.reduce(
+          (sum, dk) => sum + dayCount(state.daily[dk]),
+          0,
+        );
+        const perfectDays = dates.filter(isPerfect).length;
+        const parts = [pct(wakeDone, state.targets.wake)];
+        QUESTS.forEach((q) => parts.push(pct(w[q.key], state.targets[q.key])));
+        parts.push(dailyTotal / (7 * (DAILY.length + 1)));
+        const overall = parts.reduce((a, b) => a + b, 0) / parts.length;
+        const hp = Math.max(
+          0,
+          Math.round((1 - overall) * 100 - dawn * DAWN_DMG),
+        );
+
+        const isThisWeek = viewWeek === weekKey(new Date());
+        const todayCheck = isThisWeek ? w.checks[todayIndex()] : null;
+
+        const rec = state.daily[viewDay] || {};
+        const futureDay = isFuture(viewDay);
+        const doneToday = dayCount(rec);
+        const need = DAILY.length + 1;
+
+        let html = "";
+
+        html +=
+          '<div class="panel">' +
+          '<div class="row"><div class="level">LVL ' +
+          level +
+          " " +
+          title.toUpperCase() +
+          "</div>" +
+          '<div class="small">' +
+          xp +
+          " XP total</div></div>" +
+          '<div class="bar"><div class="fill xp" style="width:' +
+          (xpInLevel / XP_PER_LEVEL) * 100 +
+          '%"></div></div>' +
+          '<div class="small">' +
+          xpInLevel +
+          " / " +
+          XP_PER_LEVEL +
+          " XP to next level</div>" +
+          "</div>";
+
+        html +=
+          '<div class="panel">' +
+          '<div class="row">' +
+          '<button class="nav" data-act="week" data-d="-1">&lt;</button>' +
+          '<div style="text-align:center"><div class="small" style="margin:0">WEEK OF</div><div>' +
+          rangeLabel(viewWeek) +
+          "</div></div>" +
+          '<button class="nav" data-act="week" data-d="1">&gt;</button>' +
+          "</div></div>";
+
+        html +=
+          '<div class="panel">' +
+          "<h2>Weekly Boss</h2>" +
+          '<div class="boss">🐉 The Procrastination Dragon</div>' +
+          '<div class="bar"><div class="fill hp" style="width:' +
+          hp +
+          '%"></div></div>' +
+          '<div class="small">HP left: ' +
+          hp +
+          "%</div>" +
+          (dawn > 0
+            ? '<div class="power">⚡ Dawn Strike x' +
+              dawn +
+              " (-" +
+              dawn * DAWN_DMG +
+              "% HP)</div>"
+            : "") +
+          (hp === 0 ? '<div class="win">BOSS DEFEATED. +respect.</div>' : "") +
+          "</div>";
+
+        html +=
+          '<div class="panel"><h2>☀ Daily Quests</h2>' +
+          '<div class="row"><div class="streak">🔥 Streak: ' +
+          streak() +
+          " perfect day" +
+          (streak() === 1 ? "" : "s") +
+          "</div>" +
+          '<div class="small" style="margin:0">Perfect days this week: ' +
+          perfectDays +
+          " / 7</div></div>" +
+          '<div class="days" style="margin-top:14px">';
+        dates.forEach((dk, i) => {
+          const c = dayCount(state.daily[dk]);
+          const cls =
+            "dsel" +
+            (dk === viewDay ? " sel" : "") +
+            (c === need ? " full" : "") +
+            (isFuture(dk) ? " fut" : "");
+          html +=
+            '<button class="' +
+            cls +
+            '" data-act="selday" data-date="' +
+            dk +
+            '">' +
+            DAYS[i] +
+            "<br>" +
+            c +
+            "/" +
+            need +
+            "</button>";
+        });
+        html +=
+          "</div>" +
+          '<div class="small" style="margin-top:12px">' +
+          dayLabel(viewDay) +
+          "</div>";
+
+        DAILY.forEach((t) => {
+          html +=
+            '<button class="task' +
+            (rec[t.key] ? " done" : "") +
+            (futureDay ? " fut" : "") +
+            '" data-act="daily" data-key="' +
+            t.key +
+            '">' +
+            '<span class="box">' +
+            (rec[t.key] ? "✓" : "") +
+            "</span>" +
+            "<span>" +
+            t.icon +
+            " " +
+            t.name +
+            "</span></button>";
+        });
+
+        html +=
+          '<div class="task' +
+          (rec.learn ? " done" : "") +
+          (futureDay ? " fut" : "") +
+          '" style="cursor:default;flex-wrap:wrap">' +
+          '<span class="box">' +
+          (rec.learn ? "✓" : "") +
+          "</span>" +
+          "<span>🧠 Learn one lesson (game dev first, web dev if you must)</span>" +
+          '<div class="learnrow" style="width:100%">' +
+          '<button class="learnbtn' +
+          (rec.learn === "game" ? " on" : "") +
+          '" data-act="learn" data-v="game">Game dev course (+' +
+          LEARN_XP.game +
+          " XP)</button>" +
+          '<button class="learnbtn' +
+          (rec.learn === "web" ? " on" : "") +
+          '" data-act="learn" data-v="web">Web dev (+' +
+          LEARN_XP.web +
+          " XP)</button>" +
+          "</div></div>";
+
+        html +=
+          '<div class="bar"><div class="fill prog" style="width:' +
+          (doneToday / need) * 100 +
+          '%"></div></div>' +
+          '<div class="small">' +
+          doneToday +
+          " / " +
+          need +
+          " done. +" +
+          DAILY_XP +
+          " XP per task and +" +
+          PERFECT_XP +
+          " XP bonus for a perfect day.</div>" +
+          (doneToday === need
+            ? '<div class="win">PERFECT DAY. All ' + need + " done.</div>"
+            : "") +
+          "</div>";
+
+        html +=
+          '<div class="panel"><h2>📜 Next Quest</h2>' +
+          '<div class="small" style="margin:0 0 8px 0">Write tonight what you will do first tomorrow morning. Be specific, like "Course 1, module 3, lesson 1".</div>' +
+          '<textarea class="note" data-note="1" placeholder="Tomorrow morning I will...">' +
+          esc(state.note || "") +
+          "</textarea>" +
+          '<div><button class="notebtn" data-act="questdone">Quest done (+' +
+          QUEST_XP +
+          " XP)</button></div>" +
+          "</div>";
+
+        html +=
+          '<div class="panel"><h2>⏰ Wake Check</h2>' +
+          '<div class="row" style="margin-bottom:12px"><div class="qname">Target wake time</div>' +
+          '<input class="timeinput" type="time" data-time="1" value="' +
+          state.targetTime +
+          '"></div>';
+        if (!isThisWeek) {
+          html +=
+            '<button class="wakebtn off">Go to this week to check in</button>';
+        } else if (todayCheck) {
+          html +=
+            '<button class="wakebtn done">' +
+            (todayCheck.ok ? "⚡ Dawn Strike earned at " : "Checked in at ") +
+            todayCheck.t +
+            "</button>";
+        } else {
+          html +=
+            '<button class="wakebtn" data-act="wakecheck">I AM UP. CHECK IN</button>';
+        }
+        html +=
+          '<div class="small">Tap it when your feet touch the floor, not while you are still in bed. It saves the time you tap.</div>';
+        if (msg) {
+          html +=
+            '<div class="msg ' + msg.type + '">' + esc(msg.text) + "</div>";
+        }
+        html +=
+          '<div class="small" style="margin-top:16px">Days up on time</div>' +
+          '<div class="days">';
+        DAYS.forEach((d, i) => {
+          html +=
+            '<button class="day' +
+            (w.wake[i] ? " on" : "") +
+            '" data-act="wake" data-i="' +
+            i +
+            '">' +
+            d +
+            "</button>";
+        });
+        html +=
+          "</div>" +
+          '<div class="bar"><div class="fill prog" style="width:' +
+          pct(wakeDone, state.targets.wake) * 100 +
+          '%"></div></div>' +
+          '<div class="small">' +
+          wakeDone +
+          ' / <input class="tgt" type="number" min="0" max="7" data-tgt="wake" value="' +
+          state.targets.wake +
+          '"> days (+' +
+          WAKE_XP +
+          " XP each). You can also tap a day by hand if you forgot to check in.</div>";
+
+        const logged = Object.keys(w.checks)
+          .sort()
+          .map(
+            (i) =>
+              DAYS[i] + " " + w.checks[i].t + (w.checks[i].ok ? "" : " (late)"),
+          );
+        if (logged.length) {
+          html +=
+            '<div class="small">Check-ins: ' + logged.join(", ") + "</div>";
+        }
+        html += "</div>";
+
+        html += '<div class="panel"><h2>⚔ Weekly Quests</h2>';
+        QUESTS.forEach((q) => {
+          const done = w[q.key];
+          const target = state.targets[q.key];
+          html +=
+            '<div class="quest">' +
+            '<div class="row"><div class="qname">' +
+            q.icon +
+            " " +
+            q.name +
+            "</div>" +
+            '<div class="small" style="margin:0">Goal: <input class="tgt" type="number" min="0" data-tgt="' +
+            q.key +
+            '" value="' +
+            target +
+            '"></div></div>' +
+            '<div class="row" style="margin-top:10px">' +
+            '<div class="ctrl">' +
+            '<button class="btn" data-act="inc" data-key="' +
+            q.key +
+            '" data-d="-1">-</button>' +
+            '<div class="count">' +
+            done +
+            " / " +
+            target +
+            "</div>" +
+            '<button class="btn" data-act="inc" data-key="' +
+            q.key +
+            '" data-d="1">+</button>' +
+            "</div>" +
+            '<div class="small" style="margin:0">+' +
+            q.xp +
+            " XP each</div>" +
+            "</div>" +
+            '<div class="bar"><div class="fill prog" style="width:' +
+            pct(done, target) * 100 +
+            '%"></div></div>' +
+            "</div>";
+        });
+        html += "</div>";
+
+        html +=
+          '<button class="reset" data-act="reset">Reset this week</button>';
+
+        document.getElementById("app").innerHTML = html;
+      }
+
+      const app = document.getElementById("app");
+
+      app.addEventListener("click", function (e) {
+        const t = e.target.closest("[data-act]");
+        if (!t) return;
+        const act = t.dataset.act;
+        const w = getWeek(viewWeek);
+
+        if (act === "wake") {
+          const i = Number(t.dataset.i);
+          w.wake[i] = !w.wake[i];
+        } else if (act === "wakecheck") {
+          wakeCheck();
+        } else if (act === "selday") {
+          viewDay = t.dataset.date;
+        } else if (act === "daily") {
+          if (!isFuture(viewDay)) {
+            if (!state.daily[viewDay]) state.daily[viewDay] = {};
+            const k = t.dataset.key;
+            state.daily[viewDay][k] = !state.daily[viewDay][k];
+          }
+        } else if (act === "learn") {
+          if (!isFuture(viewDay)) {
+            if (!state.daily[viewDay]) state.daily[viewDay] = {};
+            const v = t.dataset.v;
+            state.daily[viewDay].learn =
+              state.daily[viewDay].learn === v ? false : v;
+          }
+        } else if (act === "questdone") {
+          if (state.note && state.note.trim()) {
+            state.questsDone = (state.questsDone || 0) + 1;
+            state.note = "";
+            msg = {
+              type: "good",
+              text:
+                "Quest complete. +" +
+                QUEST_XP +
+                " XP. Now write the next one before you sleep.",
+            };
+          } else {
+            msg = {
+              type: "bad",
+              text: "Write a quest in the box first, then mark it done.",
+            };
+          }
+        } else if (act === "inc") {
+          const k = t.dataset.key;
+          w[k] = Math.max(0, (w[k] || 0) + Number(t.dataset.d));
+        } else if (act === "week") {
+          viewWeek = shiftWeek(viewWeek, Number(t.dataset.d));
+          pickViewDay();
+          msg = null;
+        } else if (act === "reset") {
+          if (
+            confirm(
+              "Clear everything you logged for this week, including daily quests?",
+            )
+          ) {
+            delete state.weeks[viewWeek];
+            weekDates(viewWeek).forEach((dk) => {
+              delete state.daily[dk];
+            });
+            msg = null;
+          }
+        }
+        save();
+        render();
+      });
+
+      app.addEventListener("input", function (e) {
+        if (e.target.dataset.note) {
+          state.note = e.target.value;
+          save();
+        }
+      });
+
+      app.addEventListener("change", function (e) {
+        if (e.target.dataset.note) return;
+        if (e.target.dataset.time) {
+          state.targetTime = e.target.value || "06:00";
+          save();
+          render();
+          return;
+        }
+        const k = e.target.dataset.tgt;
+        if (!k) return;
+        const v = Math.max(0, parseInt(e.target.value, 10) || 0);
+        state.targets[k] = k === "wake" ? Math.min(v, 7) : v;
+        save();
+        render();
+      });
+
+      load();
+      render();
+    </script>
+  </body>
+</html>
